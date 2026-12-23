@@ -198,6 +198,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .note{font-size:12px;color:var(--mute);max-width:640px;margin:44px auto 0;line-height:1.5}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:80}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.big span,.mname span{transform:none}.mnum,.mtag,.card,.photo{opacity:1!important;transform:none!important}}
+.pt .hit{fill:transparent!important;stroke:none!important}.pt.sel circle:not(.hit){fill:var(--gold)!important}.mapinfo{position:absolute;left:10px;right:10px;bottom:10px;background:var(--paper);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;max-height:60%;overflow:auto;z-index:3}.mapinfo.on{opacity:1;transform:none;pointer-events:auto}.mapinfo b{display:block;font-family:var(--disp);font-weight:400;font-size:26px;letter-spacing:.02em;text-transform:uppercase}.mapinfo ul{margin:4px 0 6px 18px;padding:0}.mapinfo span{font-family:var(--cond);font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
 </style>
 
 <div class="grain"></div>
@@ -361,7 +362,11 @@ document.querySelectorAll('.month').forEach(s=>io3.observe(s));
 addEventListener('scroll',()=>{const y=scrollY,h=innerHeight;const g=$('#game').getBoundingClientRect().top;
   hud.classList.toggle('on',y>h*.8&&g>h*.6);if(y<h*.5)setMonth(0)},{passive:true});
 
-document.querySelectorAll('.pt').forEach(g=>g.addEventListener('click',()=>g.classList.toggle('show')));
+document.querySelectorAll('.pt').forEach(g=>{const c=g.querySelector('circle'),t=g.querySelector('title');if(c){const h=c.cloneNode();h.setAttribute('r',(+c.getAttribute('r')*2.6).toFixed(2));h.setAttribute('class','hit');g.insertBefore(h,c)}
+  g.addEventListener('click',e=>{e.stopPropagation();const box=g.closest('.mapbox');if(!box||!t)return;let inf=box.querySelector('.mapinfo');if(!inf){inf=document.createElement('div');inf.className='mapinfo';box.appendChild(inf);inf.addEventListener('click',()=>{inf.classList.remove('on');box.querySelectorAll('.pt.sel').forEach(x=>x.classList.remove('sel','show'))})}
+   const was=g.classList.contains('sel');box.querySelectorAll('.pt.sel').forEach(x=>x.classList.remove('sel','show'));if(was){inf.classList.remove('on');return}
+   g.classList.add('sel','show');const s=t.textContent,i=s.indexOf(': ');const city=i>0?s.slice(0,i):s,items=i>0?s.slice(i+2).split(', '):[];
+   inf.innerHTML='<b>'+city+'</b>'+(items.length?'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<span>Tocá para cerrar</span>';inf.classList.add('on')})});
 /* accordions */
 document.querySelectorAll('.trips>button').forEach(b=>b.addEventListener('click',()=>{const t=b.parentElement,l=t.querySelector('.tlist');const o=!t.classList.contains('open');t.classList.toggle('open',o);b.setAttribute('aria-expanded',o);l.style.maxHeight=o?l.scrollHeight+'px':0}));
 
